@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+    <title>Digital Nas-inator</title>
+</head>
+<body>
+    <h1>Digital Nas-inator</h1>
+    <h3 style="font-style: italic;">Digital Nas-inate your audio files!</h3><br>
+    <p>Input your file:</p>
+    <input type="file" accept=".mp3,.wav" id="audio-upload"><br>
+    <p style="display: inline;">Nasiness:</p>
+    <input type="range" id="nasiness-slider" min="0" max="100" value="10">
+    <p id="warning" hidden>⚠️AUDIO WARNING⚠️</p><br>
+    <button id="nasinate-button">Nasinate it</button><br><br>
+    <audio id="audio-player" controls></audio>
+
+
+    <script>
+const nasinateButton = document.getElementById("nasinate-button");
+const fileInput = document.getElementById("audio-upload");
+const audioPlayer = document.getElementById("audio-player");
+const nasinessSlider = document.getElementById("nasiness-slider");
+const warningText = document.getElementById("warning");
+
+warningText.hidden = true;
+
+let currentFile = null;
+let nasinessAmount = nasinessSlider.value;
+let audioContext;
+let bassFilter;
+let source;
+
+fileInput.addEventListener('change', (event) => {
+    currentFile = event.target.files[0];
+
+    if (currentFile) {
+        audioPlayer.src = URL.createObjectURL(currentFile);
+        audioPlayer.load();
+    }
+});
+
+nasinessSlider.addEventListener('input', (event) => {
+    nasinessAmount = event.target.value;
+    warningText.hidden = nasinessAmount < 80;
+    if (bassFilter) bassFilter.gain.value = nasinessAmount;
+});
+
+nasinateButton.addEventListener('click', async () => {
+    if (!currentFile) return;
+    console.log("nasinate");
+
+    if (!audioContext) {
+        audioContext = new AudioContext();
+        source = audioContext.createMediaElementSource(audioPlayer);
+
+        bassFilter = audioContext.createBiquadFilter();
+        bassFilter.type = 'lowshelf';
+        bassFilter.frequency.value = 150;
+
+        source.connect(bassFilter);
+        bassFilter.connect(audioContext.destination);
+        bassFilter.gain.value = nasinessAmount;
+    }
+
+    if (audioContext.state === "suspended") {
+        await audioContext.resume();
+    }
+
+    audioPlayer.currentTime = 0;
+    await audioPlayer.play();
+});
+
+    </script>
+</body>
+</html>
